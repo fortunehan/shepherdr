@@ -1,0 +1,7 @@
+/* Fork: dependency lines in the Tasks panel (SHEP2-13) */
+.fdthen{display:flex;gap:4px;min-width:0}
+.fdthen .fda{flex:none}
+.fdthen .fdn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fdlink{position:absolute;z-index:1;pointer-events:none;left:calc(8px + var(--ic) / 2 - 3.5px);top:calc(8px + var(--ic) + 3px);bottom:-7px;width:7px;display:flex;flex-direction:column;align-items:center;color:var(--muted);opacity:.8}
+.fdlink .fdl{flex:1;width:1px;background:currentColor}
+.fdlink svg{flex:none;width:7px;height:4px}
