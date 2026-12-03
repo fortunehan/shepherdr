@@ -1588,6 +1588,7 @@ export interface Config {
   /** SHEP-565: Settings › Agents › Codex permission (Everywhere's only): what a Codex with no mode picked starts in
    *  ("auto": Shepherdr's default) */
   codexPerm?: string
+  fork?: import('./fork-types.ts').ForkConfig
 }
 
 /* ---------- 3.2: screens, an agent's browser and desktop ---------- */
