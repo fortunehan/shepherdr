@@ -12,6 +12,8 @@ before it:
   sessions     Agent sessions: the Claude Code or Codex session a task's agent runs, so it can
                resume.
   github       GitHub and merging: pull requests, checks, and finishing a merged task.
+  forge        (fork) Which forge a repo is on; the engine's pull-request calls go through it (ghnews and
+               systemic only when called).
   launch       Starting agents: their argv, labels, brief, tab and coordinator.
   stack        Stacked tasks: a task on another task's branch moves onto that branch's base once it merges.
   takeover     Which agent CLIs this machine has installed and signed in (cli-check.json).

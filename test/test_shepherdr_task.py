@@ -2417,7 +2417,7 @@ class NewWorktrees(unittest.TestCase):
 
     def test_default_branch_name_stays(self):
         t, _ = self.new_worktree(self.task("Fix the login page"))
-        self.assertEqual(t["branch"], "task/fix-the-login-page")  # SHEP-322: no number in it
+        self.assertEqual(t["branch"], "task/fix-login-page")  # SHEP-322: no number in it; fork_branch drops "the"
 
     def write_settings(self, d):
         with open(self.settings_file, "w") as f:

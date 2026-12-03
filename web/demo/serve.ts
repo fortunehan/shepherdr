@@ -13,6 +13,7 @@ import { cspOf } from '../../service/mcp/records.ts'
 import { loopbackLink, notRunning } from '../../service/local-pages.ts'
 import { VIEW_ID } from './data.ts'
 import { artifacts, catalog, chats as seed, config, EV, snapshot } from './data.ts'
+import { forkDemo } from './fork.ts'
 
 const dist = join(fileURLToPath(new URL('../', import.meta.url)), 'dist')
 const port = Number(process.argv[2] || 7799)
@@ -220,6 +221,7 @@ function action(a: Record<string, any>): unknown {
   if (a.type === 'config') {
     each((snap) => {
       const c = snap.config!
+      if (a.key.startsWith('fork.')) return void forkDemo(c, a.place, a.key, a.value)
       if (a.key.startsWith('plugin.')) return void (c.plugins = c.plugins.map((p) => (p.id === a.key.slice(7) ? { ...p, on: !!a.value } : p)))
       // Settings › Shortcuts (SHEP-470), as the service keeps them
       if (a.key.startsWith('shortcut')) {
