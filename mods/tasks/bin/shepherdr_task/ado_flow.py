@@ -42,9 +42,10 @@ NOT_TOLD = "Its agent couldn't be told about a failing check"
 AUTO_FAILED = "Couldn't turn on auto-complete in Azure DevOps"
 AUTO_OFF = "Auto-complete is off in Azure DevOps: turn it on there"
 ABANDONED = "The pull request was abandoned in Azure DevOps. Reactivate it there, or mark the task as done."
+REVIEWED = "A reviewer in Azure DevOps asked for changes"
 # Needs you until its pull request's head moves (a fix pushed), whatever its checks say meanwhile.
 STUCK = (CANT_FIX, ROUNDS_OUT, NO_PUSH, NOT_TOLD)
-OURS = STUCK + (OPEN_FAILED, AUTO_FAILED, AUTO_OFF, ABANDONED)
+OURS = STUCK + (OPEN_FAILED, AUTO_FAILED, AUTO_OFF, ABANDONED, REVIEWED)
 QUIET_MS = 20_000  # its agent quiet this long after a request, with nothing done: the person
 
 
@@ -386,6 +387,15 @@ def watch(s, t, report):
     conflict = v.get("mergeable") == "CONFLICTING"
     if failed or conflict:
         fix_round(s, t, failed, conflict, head, report)
+        return
+    votes = [c.get("name") for c in v.get("statusCheckRollup") or [] if c.get("reviewer")
+             and (c.get("conclusion") or "").upper() in BAD]
+    if votes:
+        # a person's call, never a fix round
+        why = f"{REVIEWED}: {', '.join(votes[:3])}"
+        if t.get("attention") != why:
+            needs(t, why)
+            report["attention"].append(t["id"])
         return
     if str(t.get("attention") or "").startswith(OURS):
         if t["attention"] == AUTO_OFF and not v.get("autoComplete"):

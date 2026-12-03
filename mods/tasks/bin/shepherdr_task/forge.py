@@ -194,12 +194,13 @@ def pr_retarget(pr, into):
 
 # ---- another forge's own flow (GitHub and local repos: None or False, upstream's code runs) ----
 
-def _folder(folder):
+def _folder(args):
+    """The other forge owning the list a command works on (its --folder, else the one its id names), or None."""
     if not OTHERS:
         return None
-    from .store import locate
-    loc = locate(folder)
-    return _named(kind(loc["folder"])) if loc.get("kind") == "repo" else None
+    from .store import open_store
+    with open_store(args, write=False) as s:
+        return _by_list(s)
 
 
 def finalize(s, t):
@@ -210,13 +211,13 @@ def finalize(s, t):
 
 def accept(args):
     """commands.cmd_accept: True once the other forge handled the person's Accept (it said what happened)."""
-    other = _folder(getattr(args, "folder", None))
+    other = _folder(args)
     return bool(other and other.accept(args))
 
 
 def merge(args):
     """commands.cmd_merge: True once the other forge handled it."""
-    other = _folder(getattr(args, "folder", None))
+    other = _folder(args)
     return bool(other and other.merge(args))
 
 

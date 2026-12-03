@@ -51,7 +51,7 @@ class Kind(unittest.TestCase):
     def test_github_origins_are_github_and_the_rest_upstreams_rule(self):
         cases = (("https://github.com/o/r.git", "github"), ("git@github.com:o/r.git", "github"),
                  ("ssh://git@github.com/o/r", "github"), ("https://notgithub.com/o/r.git", None),
-                 ("https://dev.azure.com/org/proj/_git/r", None), ("git@gitlab.com:o/r.git", None),
+                 ("https://dev.azure.com/org/proj/_git/r", "ado"), ("git@gitlab.com:o/r.git", None),
                  (os.path.join(self.tmp, "bare.git"), None))
         for url, want in cases:
             with self.subTest(url=url):
