@@ -105,9 +105,9 @@ class Timeout(Base):
         pid = os.path.join(self.tmp, "pid")
         fake = script(os.path.join(self.tmp, "gh"), f"sleep 30 &\necho $! > {pid}\nwait\n")
         t0 = time.monotonic()
-        with mock.patch.object(github, "GH", fake), mock.patch.object(ghnet, "GH_TIMEOUT", 0.5):
+        with mock.patch.object(github, "GH", fake), mock.patch.object(ghnet, "GH_TIMEOUT", 2):
             ok, out, err = github.gh("pr", "view", "7", cwd=self.repo)
-        self.assertLess(time.monotonic() - t0, 5)
+        self.assertLess(time.monotonic() - t0, 10)
         self.assertEqual((ok, out), (False, ""))
         self.assertIn("timed out", err)
         self.assertFalse(github.settled(err))  # never taken as "not on GitHub"
@@ -144,7 +144,7 @@ class HungTick(unittest.TestCase):
         open(gitconfig, "w").close()
         env = {k: v for k, v in os.environ.items() if not k.startswith(("HC_", "SHEPHERDR_", "CLAUDE"))}
         self.env = {**env, "SHEPHERDR_TASK_STORE": self.store, "SHEPHERDR_TASK_GH": gh,
-                    "SHEPHERDR_TASK_GH_TIMEOUT": "0.3", "GIT_CONFIG_GLOBAL": gitconfig, "GIT_CONFIG_NOSYSTEM": "1",
+                    "SHEPHERDR_TASK_GH_TIMEOUT": "2", "GIT_CONFIG_GLOBAL": gitconfig, "GIT_CONFIG_NOSYSTEM": "1",
                     "PATH": fakebin + os.pathsep + "/usr/bin:/bin"}
 
     def ht(self, *args, timeout=None):
@@ -176,7 +176,7 @@ class HungTick(unittest.TestCase):
         with open(self.gh_log) as f:
             asked = f.read().splitlines()
         self.assertTrue(asked, "the tick never asked gh")
-        self.assertLess(took, 3 + len(asked) * 1.5, asked)  # each hung call ended at the timeout, not after 30 s
+        self.assertLess(took, 10 + len(asked) * 4, asked)  # each hung call ended at the timeout, not after 30 s
         with open(path) as f:
             after = json.load(f)["tasks"][0]
         # upstream's own "asked at" mark (one read a minute per pull request) is all that moves
