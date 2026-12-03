@@ -12,7 +12,7 @@ const CSS = `.fmk{display:flex;flex-direction:column;gap:8px;padding-top:8px}
 .fmk-hint{color:var(--muted);font-size:var(--sec);line-height:var(--secl)}
 .fmk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:min(38vh,320px);overflow:auto;overscroll-behavior:contain}
 .fmk-list li{display:flex;align-items:flex-start;gap:8px}
-.fmk-n{flex:none;min-width:22px;height:22px;margin-top:5px;padding:0 6px;border-radius:11px;background:var(--fg);color:var(--canvas);font-size:12px;font-weight:600;line-height:22px;text-align:center}
+.fmk-n{flex:none;min-width:22px;height:22px;margin-top:calc((var(--field,32px) - 22px) / 2);padding:0 6px;border-radius:11px;background:var(--fg);color:var(--canvas);font-size:12px;font-weight:600;line-height:22px;text-align:center}
 .fmk-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .fmk-where{color:var(--muted);font-size:var(--sec);line-height:var(--secl);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fmk-sel{align-self:flex-start}

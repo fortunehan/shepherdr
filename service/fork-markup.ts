@@ -5,7 +5,8 @@
 // the page's taps (its capture listener runs before the catcher's and stops it, so no single pin is drawn):
 //   - a tap on a picture says {shepherdr:"mark",kind:"picture",...} with its file name, alt text, natural size and
 //     where in it;
-//   - any other tap says {shepherdr:"mark",kind:"point",...};
+//   - any other tap says {shepherdr:"mark",kind:"point",...}, a moment later, so a double click that picks a word
+//     is no tap;
 //   - selected words (mouse or a phone's long press), once they settle, say {shepherdr:"sel",kind:"quote",...} with
 //     the words and a little of what comes before and after; {shepherdr:"sel"} alone when nothing is selected.
 // Each carries where it is: x, y as fractions of the whole page, px, py and the page's W, H in px, the tag and the
@@ -14,7 +15,7 @@
 // in the page itself, each on its element where that is now, so pins stay on the content as it scrolls or reflows.
 export const MARKS_JS = `(function(){if(window.parent===window)return;
 var S=function(m){try{parent.postMessage(m,"*")}catch(x){}};
-var on=false,list=[],pins=[],selT=0,had=false;
+var on=false,list=[],pins=[],selT=0,tapT=0,had=false;
 var de=function(){return document.documentElement};
 var clip=function(s,n){s=String(s||"").replace(/\\s+/g," ").trim();return s.length>n?s.slice(0,n-1)+"\\u2026":s};
 var pathOf=function(el){var p=[];while(el&&el.nodeType===1&&el!==de()&&p.length<16){
@@ -39,13 +40,14 @@ if(d.shepherdr==="markup"){on=!!d.on;if(on)S({shepherdr:"marks?"});else list=[];
 else if(d.shepherdr==="marks"){list=Array.isArray(d.list)?d.list.slice(0,200):[];if(d.clear){try{getSelection().removeAllRanges()}catch(x){}}draw()}});
 addEventListener("resize",function(){if(on)draw()});
 addEventListener("load",function(){if(on)draw()});
+var picked=function(){var s=window.getSelection&&getSelection();return!!(s&&!s.isCollapsed&&String(s).trim())};
 addEventListener("click",function(e){if(!on)return;e.preventDefault();e.stopImmediatePropagation();
-var sel=window.getSelection&&getSelection();if(sel&&!sel.isCollapsed&&String(sel).trim())return;
+clearTimeout(tapT);if(e.detail>1||picked())return;
 var t=e.target;if(!t||t.nodeType!==1)t=de();var w=where(t,e.pageX,e.pageY);
 if(t.tagName==="IMG"){var r=t.getBoundingClientRect();
 w.kind="picture";w.src=name(t.currentSrc||t.src);w.alt=clip(t.alt,120);w.iw=t.naturalWidth||0;w.ih=t.naturalHeight||0;
 w.fx=r.width?(e.clientX-r.left)/r.width:0;w.fy=r.height?(e.clientY-r.top)/r.height:0}
-else w.kind="point";w.shepherdr="mark";S(w)},true);
+else w.kind="point";w.shepherdr="mark";tapT=setTimeout(function(){if(!picked())S(w)},280)},true);
 document.addEventListener("selectionchange",function(){if(!on)return;clearTimeout(selT);selT=setTimeout(function(){
 var sel=getSelection(),q=sel?clip(String(sel),1000):"";
 if(!q||sel.isCollapsed||!sel.rangeCount){if(had)S({shepherdr:"sel"});had=false;return}
@@ -53,5 +55,5 @@ var g=sel.getRangeAt(0),a=g.startContainer,b=g.endContainer,el=a.nodeType===1?a:
 var rs=g.getClientRects(),r=rs&&rs.length?rs[0]:g.getBoundingClientRect();
 var before=a.nodeType===3?a.textContent.slice(Math.max(0,g.startOffset-60),g.startOffset):"";
 var after=b.nodeType===3?b.textContent.slice(g.endOffset,g.endOffset+60):"";
-var w=where(el,r.left+scrollX,r.top+scrollY);w.shepherdr="sel";w.kind="quote";w.quote=q;w.before=clip(before,60);w.after=clip(after,60);
+var w=where(el,r.left+scrollX,r.top+(r.height||0)/2+scrollY);w.shepherdr="sel";w.kind="quote";w.quote=q;w.before=clip(before,60);w.after=clip(after,60);
 had=true;S(w)},350)})})();`;

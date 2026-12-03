@@ -29,7 +29,9 @@ function page() {
   const listeners: Record<string, ((e: any) => void)[]> = {};
   const docListeners: Record<string, ((e: any) => void)[]> = {};
   let selection: any = { isCollapsed: true, rangeCount: 0, toString: () => "", removeAllRanges() { selection = { isCollapsed: true, rangeCount: 0, toString: () => "" }; } };
-  const timers: (() => void)[] = [];
+  const timers = new Map<number, () => void>();
+  let tid = 0;
+  const flushTimers = () => { const fs = [...timers.values()]; timers.clear(); fs.forEach((f) => f()); };
   const said: any[] = [];
   const doc: any = {
     baseURI: "https://x.test/shepherdr/api/artifacts/a-1/v/1/k/abc/page/index.html",
@@ -40,24 +42,25 @@ function page() {
   };
   const win: any = { location: new URL(doc.baseURI), URL, document: doc, scrollX: 0, scrollY: 300,
     addEventListener: (n: string, f: any) => (listeners[n] ??= []).push(f),
-    getSelection: () => selection, setTimeout: (f: () => void) => { timers.push(f); return timers.length; }, clearTimeout: () => {} };
+    getSelection: () => selection, setTimeout: (f: () => void) => { timers.set(++tid, f); return tid; }, clearTimeout: (id: number) => timers.delete(id) };
   win.parent = { postMessage: (m: any) => said.push(JSON.parse(JSON.stringify(m))) };
   win.window = win;
   runInNewContext(LINKS_JS, win);
   const fire = (n: string, e: any) => { for (const f of listeners[n] ?? []) { f(e); if (e.stopped) break; } };
   const tell = (data: any, source: any = win.parent) => fire("message", { source, data });
-  const tap = (target: El, pageX: number, pageY: number) => {
-    const e: any = { target, pageX, pageY, clientX: pageX - win.scrollX, clientY: pageY - win.scrollY, defaultPrevented: false, stopped: false,
+  const tap = (target: El, pageX: number, pageY: number, detail = 1, flush = true) => {
+    const e: any = { target, pageX, pageY, detail, clientX: pageX - win.scrollX, clientY: pageY - win.scrollY, defaultPrevented: false, stopped: false,
       preventDefault() { this.defaultPrevented = true; }, stopImmediatePropagation() { this.stopped = true; } };
     said.length = 0;
     fire("click", e);
+    if (flush) flushTimers();
     return { stopped: e.defaultPrevented && e.stopped, said: [...said] };
   };
   const select = (s: any) => {
     selection = s;
     said.length = 0;
     for (const f of docListeners.selectionchange ?? []) f({});
-    timers.splice(0).forEach((f) => f());
+    flushTimers();
     return [...said];
   };
   return { said, tell, tap, select, added, h2, p, img, body };
@@ -102,10 +105,14 @@ test("selected words are reported with what comes before and after; cleared, it 
   const sel = { isCollapsed: false, rangeCount: 1, toString: () => "receive the", getRangeAt: () => range, removeAllRanges() {} };
   const said = c.select(sel);
   expect(said).toHaveLength(1);
-  expect(said[0]).toMatchObject({ shepherdr: "sel", kind: "quote", quote: "receive the", before: "You will", after: "report on Monday.", tag: "p", px: 60, py: 410 });
+  expect(said[0]).toMatchObject({ shepherdr: "sel", kind: "quote", quote: "receive the", before: "You will", after: "report on Monday.", tag: "p", px: 60, py: 420 });
   // the click that ends a drag over words is no point
   expect(c.tap(c.p, 60, 410).said).toEqual([]);
   expect(c.select({ isCollapsed: true, rangeCount: 0, toString: () => "" })).toEqual([{ shepherdr: "sel" }]);
+  // a double click picks a word: its first click is no point
+  c.tap(c.p, 60, 410, 1, false);
+  expect(c.tap(c.p, 60, 410, 2).said).toEqual([]);
+  expect(c.said).toEqual([]);
 });
 
 test("it draws every numbered pin the app sends on its element, again when the page reflows, and none once off", () => {
