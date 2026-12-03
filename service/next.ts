@@ -10,6 +10,7 @@ import { everythingOf, sameFolder } from "../core/spaces.js";
 import { readSettings, repoLayer, REPO_SECTIONS, writeSettings } from "./settings.ts";
 import { repoKey, repoOf } from "../core/host.js";
 import * as SC from "../core/settings.js";
+import { forkConfigOf, isForkKey, setFork } from "./fork-settings.ts";
 
 /** the plugins: Tasks, Artifacts, Search and Alerts are always on; the rest each have a switch */
 /** offByDefault: off until switched on in Settings › Plugins (kept in everywhere.plugins_on) */
@@ -160,6 +161,7 @@ export function configOf(input: { defaults: Defaults; spaces: string[]; secrets:
     plans: input.plans,
     shortcuts: shortcutsOf(f),
     codexPerm: (SC as any).codexPermOf(f),
+    fork: forkConfigOf(f),
     ...(input.addMachine ? { addMachine: input.addMachine } : {}),
     ...(input.desktops?.length ? { desktops: input.desktops } : {}),
   };
@@ -204,6 +206,7 @@ export function setConfig(place: string, key: string, value: unknown, scope?: { 
     else e.analytics_noted = true;
     return writeSettings(next);
   }
+  if (isForkKey(key)) return writeSettings(setFork(next, place, key, value, scope));
   const all = place === "all";
   const repoPlace = place.startsWith("repo:") ? place.slice(5) : null;
   const forTasks = /^agents\.(Tasks|Reviews)$/.test(key) || ["review", "reviewBoth", "merge", "proof"].includes(key);

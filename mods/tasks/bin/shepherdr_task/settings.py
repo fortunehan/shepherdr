@@ -464,6 +464,8 @@ ONOFF = {"on": "on", "yes": "on", "true": "on", "1": "on", "off": "off", "no": "
 def set_task(t, key, value, agent=None):
     """One --set key=value (or flag) on task t; an empty value or "default" goes back to Settings'. agent: the CLI
     the task's agent runs, whose extra flags `flags` sets (#1222; default: the task's own --agent, else claude)."""
+    if fork_language.set_task(t, key, value):
+        return
     field = SET_KEYS.get(key.strip().lower())
     if not field:
         raise Fail(f"--set takes review, review.rounds, review.mustFix, merge, proof, agent, model, effort, speed, permission, flags or reviewer settings, not {key!r}.")
@@ -878,6 +880,7 @@ def task_settings(s, t, space=None, argv=None, live=False):
     sug = (cfg.get("agents") or {}).get("suggestions") is not False
     add("Suggested replies", "on (your reply ends with one to three replies the person would likely send next, or one per option, up to five, when it asks a question with options; each at most 30 characters; shown as bubbles to tap)" if sug
         else "off (no suggested replies)", sug, by_layer(s, space, "agents", "suggestions", sug, True))
+    lines.append(fork_language.line(s, t, space))
     return lines
 
 
@@ -1032,3 +1035,6 @@ def machine_name():
             return json.load(f).get("here") or None
     except (OSError, ValueError, AttributeError):
         return None
+
+
+from . import fork_language  # noqa: E402  fork: output follows the person's language
