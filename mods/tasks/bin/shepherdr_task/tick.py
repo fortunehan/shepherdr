@@ -31,6 +31,9 @@ from . import stack
 from .news import news_pass
 from .ghnews import held_by_base, main_pass, pr_deliver, pr_news, PR_NEWS_EVERY, resting
 from .systemic import dropped, systemic_pass
+from .forge import (already_merged, dropped, expected_checks, github, held_by_base, main_pass, merge_checks, note_checks, pr_deliver,
+                    pr_for_branch, pr_merged, pr_news, pr_view, queue_entry, queue_merge, systemic_pass, watch_main)
+from . import forge
 from .scheduler import SCHEDULER
 from .revive import record_pass
 
@@ -453,11 +456,11 @@ def prefetch(s):
             if not isinstance(v, dict):
                 continue
             if t.get("auto_merge") and any(_unsettled(c) for c in v.get("statusCheckRollup") or []):
-                found[("required",) + key] = github_mod.required_checks(t)
+                found[("required",) + key] = forge.required_checks(t)
             w = pr.get("watch") or {}
             if t["state"] == "ready" and v.get("state") == "OPEN" and (
                     w.get("since") != (t.get("ready_at") or 0) or now() - (w.get("checked") or 0) >= PR_NEWS_EVERY):
-                found[("comments",) + key] = ghnews_mod.pr_comments(pr["repo"], pr["number"])
+                found[("comments",) + key] = forge.pr_comments(pr["repo"], pr["number"])
     return found
 
 
