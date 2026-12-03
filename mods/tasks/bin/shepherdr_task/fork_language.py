@@ -100,7 +100,8 @@ def with_rule(instructions):
 
 
 def assistant_note(space, text):
-    """assistant_settings.session_note's hook: the Assistant's words with the language rule after them."""
+    """assistant_settings.session_note's hook: the language rule at the end of the Assistant's last line, so the note
+    keeps its lines (the Reactions guide stays last)."""
     from .assistant_settings import space_folder
     try:
         folder = space_folder(space)
@@ -108,7 +109,7 @@ def assistant_note(space, text):
         folder = None
     lang, by = fixed(types.SimpleNamespace(loc={"folder": folder}), space)
     rule = ASSISTANT_FIXED.format(lang=lang, by=S.SET_BY.get(by, by)) if lang else ASSISTANT_FOLLOW
-    return f"{text}\n{rule}{ASSISTANT_END}" if text else text
+    return f"{text} {rule}{ASSISTANT_END}" if text else text
 
 
 S.SET_KEYS.setdefault(KEY, KEY)
