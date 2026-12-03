@@ -14,6 +14,7 @@ import { useDark } from '@client/prefs.ts'
 import type { Artifact, Chat, Message } from '@shared/types.ts'
 import { agoShort, artifactsIn, isEverything, spaceLabel } from '@shared/view.ts'
 import { failed, firstLines, loaded, startShot, type Shot } from './preview.ts'
+import { MarkupLayer } from '../fork-markup/layer.tsx'
 
 const on = (a: Artifact) => (a.machine ? `&on=${encodeURIComponent(a.machine)}` : '')
 /** the page itself, at a version */
@@ -276,7 +277,7 @@ function Open({ a, where }: { a: Artifact; where: 'pane' | 'middle' }) {
           {where === 'pane' && !ui.phone && <IB icon="x" label="Close" onClick={() => togglePane(null)} />}
         </Hd>
       )}
-      foot={markup ? <input ref={input} className="inp" name="note" aria-label="Say what to change" placeholder="Say what to change. It goes to the agent that made this." enterKeyHint="send" autoComplete="off" value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void send()} /> : undefined}
+      foot={markup ? <MarkupLayer a={a} v={v} done={() => setMarkup(false)} /> : undefined}
     >
       <Page a={a} v={v} markup={markup} setPin={setPin} />
     </PaneFrame>
