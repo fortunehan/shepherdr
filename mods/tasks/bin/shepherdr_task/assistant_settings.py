@@ -16,6 +16,7 @@ from .base import hc_json, now, run, STORE
 from .settings import DEFAULTS, LOCAL_MACHINE, MUST_WORDS, REPO_SECTIONS, SETTINGS, TEMPLATES, agent_key, bare, read_settings, repo_own
 from .launch import coordinators, is_coordinator
 from . import reactions
+from . import fork_language
 
 # What an Assistant was last told, on its terminal: "review:1a2b3c,merge:…", a short hash of each line.
 LABEL = "shepherdr.settings"
@@ -279,7 +280,7 @@ def session_note(terminal, source=None):
     run(["hc", "label", terminal, f"{LABEL}={digest(rs)}"])
     run(["hc", "label", terminal, f"{reactions.LABEL}={'on' if on else 'off'}"])
     back = back_words(source)
-    return (back + "\n" if back else "") + block(rs) + "\n" + (reactions.GUIDE if on else reactions.OFF)
+    return fork_language.assistant_note(space_of(k), (back + "\n" if back else "") + block(rs) + "\n" + (reactions.GUIDE if on else reactions.OFF))
 
 
 def cmd_session_note(args):
