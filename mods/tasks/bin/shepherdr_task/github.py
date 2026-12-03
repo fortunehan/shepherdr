@@ -9,6 +9,7 @@ import shutil
 from .base import Fail, GH, git, hc_json, now, run, STORE
 from .agents import agent_running, detail, live_agents, live_helpers, mid_turn_agents
 from .after_accept import start as after_accept
+from . import ghnet  # fork: gh through git's GitHub proxy, with a timeout
 
 
 # ---- GitHub ---------------------------------------------------------------------------------
@@ -16,7 +17,7 @@ from .after_accept import start as after_accept
 def gh(*args, cwd=None):
     # gh not installed (or not on this caller's PATH, as a background service's): it doesn't work here, said plainly
     try:
-        r = run([GH, *args], cwd=cwd or STORE)
+        r = ghnet.run([GH, *args], cwd=cwd or STORE)
     except FileNotFoundError:
         return False, "", "gh isn't installed here (GitHub CLI)"
     return r.returncode == 0, r.stdout.strip(), (r.stderr or r.stdout).strip()
