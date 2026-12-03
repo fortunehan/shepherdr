@@ -1,4 +1,5 @@
 import { expect, mock, test } from 'bun:test'
+import type { ComponentType } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Snapshot, Task } from '@shared/types.ts'
 import { snapshot, EV } from '../../demo/data.ts'
@@ -10,9 +11,9 @@ let snap: Snapshot = snapshot()
 const kernel = await import('@client/kernel.ts')
 mock.module('@client/kernel.ts', () => ({ ...kernel, useSnap: () => snap }))
 const tasksPlugin = (await import('../tasks/client.tsx')).default
-const panes: { id: string; View: () => unknown }[] = []
+const panes: { id: string; View: ComponentType }[] = []
 tasksPlugin.setup({ header: [], bar: [], panes, views: {}, chatCards: [], commands: [] } as never)
-const Pane = panes.find((p) => p.id === 'tasks')!.View as () => JSX.Element
+const Pane = panes.find((p) => p.id === 'tasks')!.View
 kernel.setUI({ pane: 'tasks', task: null, tab: 'Now', at: EV })
 
 const base = { place: EV, on: 'mac-mini', created: '', age: '', agent: undefined } as const
