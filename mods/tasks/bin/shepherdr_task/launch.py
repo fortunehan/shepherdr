@@ -17,6 +17,7 @@ import time
 from .base import ASK_HOME, ENTRY, Fail, git, hc_json, HOME, now, run, SHARE, WORKTREES
 from .settings import agent_key, ASSISTANT_TEMPLATES, cli_env, CLAUDE_PROFILE, REVIEW_TOOLS, codex_too_old, codex_update_words, bare, BRANCH_PATTERN, branch_pattern_problem, keep_review, notes, notes_part, review_limits, settings_block, settings_for, TEMPLATES
 from .templates import instructions
+from .fork_branch import slug_for
 from .agents import detail, LINE_MAX, live_agents, ROW_MAX, SUMMARY_MAX
 from .github import finish, remote_of
 from .guard import guard_argv
@@ -853,7 +854,7 @@ def branch_for(s, task):
     -3, ..., and is kept on the task from then on, so it never lands on another task's branch."""
     if task.get("branch"):
         return task["branch"]
-    words = re.sub(r"[^a-z0-9]+", "-", task["title"].lower()).strip("-")[:40].strip("-") or "task"
+    words = slug_for(s, task)
     pattern = str(settings_for(s, task.get("space"))["tasks"].get("branch") or "").strip()
     if not pattern or branch_pattern_problem(pattern):
         pattern = BRANCH_PATTERN
