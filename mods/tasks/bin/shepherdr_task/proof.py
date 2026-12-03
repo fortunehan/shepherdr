@@ -9,6 +9,7 @@ import re
 from .base import Fail, git, WHERE
 from .store import folder_store_path, read_list
 from .github import BAD, CANT_READ_CHECKS, PENDING, pr_view
+from .forge import pr_view
 
 ARTIFACTS = WHERE.path("artifacts")
 # Files named on the card, and commits.

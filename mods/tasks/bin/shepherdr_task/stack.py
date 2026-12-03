@@ -10,6 +10,7 @@ import shlex
 
 from .base import git, now
 from .github import base_tip_ref, gh, github, pr_push, released, remote_of
+from .forge import github, pr_push
 from .launch import current_base, git_quick
 
 GH_EVERY = 5 * 60000  # how often a stacked task's base branch is looked up on GitHub (the tick)
