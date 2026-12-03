@@ -42,6 +42,8 @@ export const tasks: Task[] = [
   // #1441: its agent stopped at Claude Code's folder-trust screen
   task('BLOG-12', 'Add an RSS feed', P.blog, 'need', { needsAt: NOW - 3 * min, report: { msg: 'Asks to trust this folder', paused: true } }),
   task('BLOG-11', 'Newsletter signup form', P.blog, 'need', { needsAt: NOW - 12 * min, stopped: { by: 'error', why: 'its session ended' }, report: { msg: 'Adding the form', progress: 45, paused: true } }),
+  // fork: a task being merged, for the top task counts line
+  task('SHOP-20', 'Order history export', P.shop, 'merging', { repo: 'branch', worktree: true, branch: 'task/order-history-export', base: 'main', pr: { number: 216, url: 'https://github.com/example/shop/pull/216', checks: 'passed' } }),
   task('SHOP-19', 'Product page reviews', P.shop, 'work', { started: NOW - min, repo: 'branch', worktree: true, branch: 'task/product-page-reviews', base: 'main' }),
   task('BLOG-9', 'Dark mode for code blocks', P.blog, 'queued', { afterTitle: 'Fix typo on the About page', deps: { after: ['BLOG-10'], then: [] }, desc: 'Adds a dark theme to the code blocks on the blog', agent: undefined }),
   // SHEP2-13: a chain of three, each waiting for the one before (fork dependency lines)
