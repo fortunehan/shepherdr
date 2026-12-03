@@ -15,7 +15,7 @@ const READS = new Set(["GET", "HEAD"]);
 // A link from another site (Slack, a page, a bookmark) opens the entry page: a GET top-level navigation to a page, not
 // the API or a socket (GitHub #913). Browsers mark a page inside a frame, a script or a fetch with other Sec-Fetch
 // values, so those stay refused. Everything the page then asks for is same-origin.
-function pageLink(req: Request, socket: boolean) {
+export function pageLink(req: Request, socket: boolean) {
   const h = req.headers;
   if (socket || req.method !== "GET") return false;
   if (h.get("sec-fetch-mode") !== "navigate" || h.get("sec-fetch-dest") !== "document") return false;
@@ -27,7 +27,7 @@ function pageLink(req: Request, socket: boolean) {
  *  own (it cannot reach the app), so the browser marks what it loads as cross-site. Reads only, and only under a
  *  page's own keyed address (service/artifacts.ts PAGE_PATH); the Tailscale login and host are still checked. */
 const PAGE_FILE = /^\/api\/artifacts\/[\w.-]{1,120}\/v\/\d{1,9}\/(?:on\/[\w.-]{1,64}\/)?k\/[\w-]{16,64}\/page\//;
-function pageFile(req: Request, socket: boolean) {
+export function pageFile(req: Request, socket: boolean) {
   if (socket || (req.method !== "GET" && req.method !== "HEAD")) return false;
   return PAGE_FILE.test(new URL(req.url).pathname.replace(/^\/shepherdr(?=\/)/, ""));
 }
