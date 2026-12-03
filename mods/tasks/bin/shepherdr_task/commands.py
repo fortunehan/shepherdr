@@ -26,6 +26,7 @@ from .github import (already_merged, checks_missing, collision, collision_reason
 from .github import CHECKS_RUNNING as PR_CHECKS_RUNNING
 from .forge import (already_merged, expected_checks, github, github_unreachable, merge_checks, merge_method, note_checks, pr_adopt,
                     pr_for_branch, pr_open, pr_view, watch_main)
+from . import forge
 from .launch import (
     base_ref, brief, caller_labels, DETACHED, caller_space, current_base, default_branch, default_space, folder_for, handoff, launch,
     name_tabs, worktree_list,
@@ -219,7 +220,7 @@ def set_base(s, t, base, space=None, new=False, args=None):
     unset, the folder's current branch, kept unmarked. "" goes back to the folder's. A started task moves onto it
     (restack(): what it did is returned)."""
     if base is None:
-        own = space_base(s, space) if new and t.get("mode") == "worktree" else ""
+        own = (space_base(s, space) or forge.default_base(s)) if new and t.get("mode") == "worktree" else ""
         main = s.loc["folder"]
         if own and own != current_base(main):
             try:
@@ -328,6 +329,7 @@ def take_pr(s, t, number, *, ready=False):
     repo = github(s)
     if not repo:
         raise Fail(github_unreachable(s) or "--pr needs a folder whose remote is on GitHub.")
+    forge.take_pr(repo)
     ok, out, err = gh("pr", "view", number, "--repo", repo, "--json", PR_FIELDS)
     try:
         v = json.loads(out) if ok else None
@@ -1176,6 +1178,7 @@ def cmd_status(args):
         if t["state"] not in ("running", "ready"):
             raise Fail(f"{s.name(t)} isn't being worked on ({STATUSES.get(t['state'], t['state'])}); nothing to report.")
         t["progress"] = dict(progress)
+        forge.cant_fix(s, t, args.cant_fix) if getattr(args, "cant_fix", None) else None
         s.dirty = True
         return t, view(s, t, [detail(k) for k in live_agents(s.key(t))])
 
@@ -1265,6 +1268,8 @@ READY_BUT = "is ready, but:"  # finalize() couldn't push or open its pull reques
 def finalize(s, t):
     """Ready: on GitHub its pull request opens; then the merge policy in Settings decides who
     merges: auto (now), checks (once its checks pass) or ask (the person). Returns what to say."""
+    if (took := forge.finalize(s, t)) is not None:
+        return took
     wt = t.get("worktree")
     local = t.get("mode") != "worktree" or not wt or t.get("nothing_to_merge")
     repo = github(s) if not local and os.path.isdir(wt) else None
@@ -2001,6 +2006,8 @@ def own_open_pr(s, t):
 
 
 def cmd_merge(args):
+    if forge.merge(args):
+        return
     error = None
     with open_store(args) as s:
         t = s.find(args.id)
@@ -2071,6 +2078,8 @@ def cmd_accept(args):
     once when there is nothing to merge, else merged first, as the merge settings say how: a pull
     request is squash-merged on GitHub (or merges once its checks pass); a local branch is
     fast-forwarded when it can be, else its agent merges it (rebase, checks) and marks it done."""
+    if forge.accept(args):
+        return
     error, how, sent, started, back = None, "done", None, False, False
     with open_store(args) as s:
         t = s.find(args.id)

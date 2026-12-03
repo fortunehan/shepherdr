@@ -178,3 +178,84 @@ def main_pass(s, report):
 
 def pr_push(s, task, repo):
     return _on("pr_push", s, task, repo)(s, task, repo)
+
+
+def pr_list_head(repo, head):
+    """stack.merged_base's `gh pr list --head` for another forge's repo: (ok, out, err); None on GitHub (gh runs)."""
+    other = _by_repo(repo)
+    return other.pr_list_head(repo, head) if other else None
+
+
+def pr_retarget(pr, into):
+    """stack.move's `gh pr edit --base` for another forge's pull request: (ok, out, err); None on GitHub (gh runs)."""
+    other = _by_repo(pr.get("repo"))
+    return other.pr_retarget(pr, into) if other else None
+
+
+# ---- another forge's own flow (GitHub and local repos: None or False, upstream's code runs) ----
+
+def _folder(folder):
+    if not OTHERS:
+        return None
+    from .store import locate
+    loc = locate(folder)
+    return _named(kind(loc["folder"])) if loc.get("kind") == "repo" else None
+
+
+def finalize(s, t):
+    """commands.finalize: what ready says once the other forge handled it, else None."""
+    other = _by_list(s)
+    return other.finalize(s, t) if other else None
+
+
+def accept(args):
+    """commands.cmd_accept: True once the other forge handled the person's Accept (it said what happened)."""
+    other = _folder(getattr(args, "folder", None))
+    return bool(other and other.accept(args))
+
+
+def merge(args):
+    """commands.cmd_merge: True once the other forge handled it."""
+    other = _folder(getattr(args, "folder", None))
+    return bool(other and other.merge(args))
+
+
+def facts(s, t, report):
+    """tick.facts: True once the other forge looked at the task itself."""
+    other = _by_task(t) or _by_list(s)
+    return bool(other and other.facts(s, t, report))
+
+
+def cant_fix(s, t, why):
+    """commands.cmd_status --cant-fix: the task's agent can't do what its hand-off asked; the person takes over."""
+    other = _by_task(t) or _by_list(s)
+    if not other:
+        from .base import Fail
+        raise Fail("--cant-fix answers a hand-off on Azure DevOps (opening its pull request, or a fix round); this "
+                   "task has none. Say what blocks you in your chat instead.")
+    return other.cant_fix(s, t, why)
+
+
+def default_base(s):
+    """commands.set_base: a new task's base when no setting names one ("" on GitHub: the folder's current branch)."""
+    other = _by_list(s)
+    return other.default_base(s) if other else ""
+
+
+def take_pr(repo):
+    """commands.take_pr: refuses --pr for another forge's repo before gh is asked."""
+    other = _by_repo(repo)
+    if other:
+        other.take_pr(repo)
+
+
+def cli(cmd, status):
+    """cli.py: `pr` (the task's agent records the pull request it opened) and status --cant-fix."""
+    from . import ado_flow
+    ado_flow.add_cli(cmd, status)
+
+
+# Azure DevOps (fork, docs/adr/0004): ado.py, its flow in ado_flow.py.
+from . import ado as _ado  # noqa: E402
+
+OTHERS.append({"name": "ado", "host": _ado.HOST, "module": _ado})
