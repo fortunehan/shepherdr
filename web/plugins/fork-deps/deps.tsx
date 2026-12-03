@@ -16,7 +16,7 @@ export function ThenLine({ snap, t }: { snap: Snapshot; t: Task }) {
   const names = depsOf(t).then.map((id) => snap.tasks.find((x) => x.id === id)?.name).filter(Boolean)
   if (!names.length) return null
   return (
-    <span className="l2 fdthen" data-deps-then={t.id} aria-label={`Then: ${names.join(', ')}`}>
+    <span className="fdthen" data-deps-then={t.id} aria-label={`Then: ${names.join(', ')}`}>
       <span className="fda" aria-hidden="true">↓ then</span>
       <span className="fdn" aria-hidden="true">{names.join(', ')}</span>
     </span>
