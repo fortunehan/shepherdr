@@ -1,0 +1,6 @@
+.tcounts{flex:none;display:flex;align-items:center;justify-content:center;gap:16px;width:100%;padding:4px 16px;background:var(--raised);color:var(--muted);font-size:13px;line-height:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tcounts .tc b{font-weight:600}
+.tcounts .tc.on{color:var(--sub)}
+.app.phone .tcounts{gap:12px;font-size:12px;line-height:16px}
+.app.phone .tcounts .all{display:none}
+.app.phone .tcounts:first-child{padding-top:calc(4px + env(safe-area-inset-top))}
