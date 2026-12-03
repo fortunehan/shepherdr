@@ -379,6 +379,8 @@ export interface Task {
   worktree?: boolean
   /** queued: the tasks it still waits for ("SHE-12", "vm-str:SHE-12" on another machine) */
   after?: string[]
+  /** fork (SHEP2-13): the snapshot ids it still waits for, and of those still waiting for it (service/fork-deps.ts) */
+  deps?: { after: string[]; then: string[] }
   /** how it ended, for a task queued after it: done (merged, or closed with nothing to merge), stopped, failed */
   outcome?: 'done' | 'stopped' | 'failed'
   /** when it was archived (ms): out of every list and count, only search and its place's Archived view show it */

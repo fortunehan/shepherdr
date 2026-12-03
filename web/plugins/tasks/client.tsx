@@ -22,6 +22,7 @@ import { Markdown } from '@plugins/chat/markdown.tsx'
 import { readable, words as saidWords } from '@core/accept.js'
 import { replyToTask, SlideHint, useSlide } from '@plugins/chat/slide.tsx'
 import { StatusIcon } from './icon.tsx'
+import { JoinLine, ThenLine } from '@plugins/fork-deps/deps.tsx'
 import { chipsOf, choices, clean, filterCount, filterOn, filterTasks, hereOn, NO_FILTER, toggle, type GroupKey, type TaskFilter } from '@shared/task-filter.ts'
 
 export { StatusIcon }
@@ -544,7 +545,7 @@ function TaskPane({ t }: { t: Task }) {
 
 /* ---------- the list ---------- */
 
-function TaskRow({ snap, t, tag, alert }: { snap: Snapshot; t: Task; tag: boolean; alert?: Alert }) {
+function TaskRow({ snap, t, tag, alert, next }: { snap: Snapshot; t: Task; tag: boolean; alert?: Alert; next?: Task }) {
   const cur = useUI((u) => u.task === t.id)
   const down = placeDown(snap, t.place)
   const s = tstate(t)
@@ -567,10 +568,12 @@ function TaskRow({ snap, t, tag, alert }: { snap: Snapshot; t: Task; tag: boolea
           ) : sub && <span className="l2">{sub}</span>}
           <TaskAgentSummary t={t} className="l2" />
           {tag && t.work && <RepoLine snap={snap} t={t} />}
+          <ThenLine snap={snap} t={t} />
         </span>
         {when && <span className="v">{when}</span>}
       </button>
       <IB icon="dots" label={`More for ${t.name}`} aria-haspopup="menu" className={moving.className} style={moving.style} onClick={(e) => taskMenu(e.currentTarget, t, 'row')} />
+      <JoinLine t={t} next={next} />
     </div>
   )
 }
@@ -636,7 +639,7 @@ function Now({ snap, place }: { snap: Snapshot; place: string }) {
               {g.name} · {g.tasks.length + questions.length}
               <I n="down" c="s16" />
             </button>
-            {o && shown.map((t) => <TaskRow key={t.id} snap={snap} t={t} tag={!repo} alert={alerts.get(t.id)} />)}
+            {o && shown.map((t, i) => <TaskRow key={t.id} snap={snap} t={t} tag={!repo} alert={alerts.get(t.id)} next={shown[i + 1]} />)}
             {o && questions.map(({ task, question }) => <Row key={question.id} icon="chat"
               label={question.title} sub={task.name} onClick={() => { openTask(task.id); setUI({ jump: question.id }) }} />)}
             {o && shown.length < g.tasks.length && (
