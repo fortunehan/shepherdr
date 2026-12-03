@@ -1,4 +1,5 @@
 // The link catcher every artifact page runs first (served by artifacts.ts, and by the demo), on its own: no imports.
+import { MARKS_JS } from "./fork-markup.ts";
 
 /** What every artifact page runs first (a YouTube link took over the frame and left a dead grey panel): a
  *  tap on a link to another site, or to the app itself, never moves the frame; it asks the app, which opens another
@@ -12,7 +13,7 @@
  *  Mark up (the app says {shepherdr:"markup",on}): a tap on the page drops a pin there, drawn in the page, and says
  *  where ("spot": x and y as fractions of the whole page) instead of doing what it would; the page still scrolls
  *  (wheel, touch, keys), as nothing covers it. */
-export const LINKS_JS = `(function(){if(window.parent===window)return;var S=function(m){try{parent.postMessage(m,"*")}catch(x){}};`
+export const LINKS_JS = MARKS_JS + `(function(){if(window.parent===window)return;var S=function(m){try{parent.postMessage(m,"*")}catch(x){}};`
   + `var root=location.pathname.replace(/\\/page\\/.*$/,"/page/");S({shepherdr:"page"});`
   + `var inside=function(u){return u.origin===location.origin&&u.pathname.indexOf(root)===0};`
   + `addEventListener("load",function(){S({shepherdr:"page"})});`
