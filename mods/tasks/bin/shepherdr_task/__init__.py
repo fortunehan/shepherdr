@@ -11,6 +11,7 @@ before it:
   provider     Provider errors: a turn the model's provider cut off, in a few words.
   sessions     Agent sessions: the Claude Code or Codex session a task's agent runs, so it can
                resume.
+  ghnet        (fork) How gh runs: through git's proxy for github.com, killed after a timeout.
   github       GitHub and merging: pull requests, checks, and finishing a merged task.
   ado          (fork) Azure DevOps: a repo whose origin is there, its pull requests read through its REST API in gh's
                shapes.
