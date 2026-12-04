@@ -352,12 +352,12 @@ the update stops for tasks still working.
 2. **No Azure DevOps task left open.** The new ADO flow can't read v2's task records. With 3.1 still running:
 
    ```sh
-   herdr-task list --all
+   herdr-task list --all                              # 3.1's command: old name on purpose
    ```
 
-   Every task in an ADO repo's folder must be Done: finish it, or `herdr-task done <ref> --folder <folder>` (its pull
-   request in ADO stays as it is), or `herdr-task rm <ref> --folder <folder>`. v2's Done ADO tasks are only shown
-   afterwards, never polled.
+   Every task in an ADO repo's folder must be Done: finish it, or `done <ref> --folder <folder>` (its pull request in
+   ADO stays as it is), or `rm <ref> --folder <folder>`, both with 3.1's command above. v2's Done ADO tasks are only
+   shown afterwards, never polled.
 
 3. **Nothing working.** In the same list, no task Working: let each finish, or stop it. While one works, the update
    names it and changes nothing. `--force` switches anyway; don't use it here.
