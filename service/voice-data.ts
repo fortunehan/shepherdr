@@ -71,6 +71,8 @@ export const WRITES = [
   "rename", "space-archive", "space-remove", "move", "order", "section",
   // settings
   "config", "setting", "plugin", "limits-check",
+  // fork: Open in VS Code, iTerm2 or Finder (service/fork-open.ts)
+  "fork-open",
 ];
 
 // ---- keeping secrets out ------------------------------------------------------------------
