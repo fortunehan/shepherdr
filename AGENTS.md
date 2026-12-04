@@ -225,3 +225,5 @@ it, and say so in your summary.
 - This machine's global git hooks (`core.hooksPath=~/.githooks`) reject commit messages that aren't Conventional Commits (`type(scope): description`). (from SHEP2-7)
 
 - A plugin test can render a real pane: call another plugin's `setup(reg)` on a stub Registry, `Object.assign(getState(), { snap })`, `setUI(...)`, then `renderToStaticMarkup(<pane.View />)` (see `web/plugins/task-counts/task-counts.test.tsx`). (from SHEP2-14)
+
+- Testing shepherdr-task against an ADO repo: `test/test_ado.py`'s Repo mixin (a Python fake hc with JSON state, a fake ADO REST via `SHEPHERDR_TASK_ADO_API`, the repo's `http.proxy=http://127.0.0.1:9` so fetches fail at once). (from SHEP2-8)

@@ -7,6 +7,7 @@ import { IB } from '@client/ui.tsx'
 import { SRow } from '@client/settings.tsx'
 import type { Config } from '../../shared/types.ts'
 import type { ForkValues } from '../../shared/fork-types.ts'
+import { messageRows, spaceRows, taskRows } from '../fork-open/open.ts'
 
 export const NAME = 'Fork'
 type Key = keyof ForkValues
@@ -93,5 +94,8 @@ export default definePlugin({
   name: 'fork',
   setup(reg) {
     reg.settings.push({ name: NAME, icon: 'branch', order: 95, scope: 'both', View: ForkSettings })
+    reg.spaceMenu.push({ order: 30, rows: spaceRows })
+    reg.taskMenu.push({ order: 30, rows: taskRows })
+    reg.messageMenu.push({ order: 30, rows: messageRows })
   },
 })
