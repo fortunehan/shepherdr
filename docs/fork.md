@@ -25,7 +25,7 @@ match.
 | 03 | Fork settings keys under `fork.*` | SHEP2-7 | yes |
 | 04 | Azure DevOps pull request flow | SHEP2-8 | yes |
 | 05 | Output follows the person's language | SHEP2-9 | yes |
-| 06 | gh through git's GitHub proxy, with a timeout | SHEP2-10 | **no**: see 06 |
+| 06 | gh through git's GitHub proxy, with a timeout | SHEP2-10, SHEP2-17 | yes |
 | 07 | Whole-word branch names | SHEP2-11 | yes |
 | 08 | Artifact mark up: many numbered notes | SHEP2-12 | yes |
 | 09 | Tasks panel dependency lines | SHEP2-13 | yes |
@@ -158,12 +158,11 @@ http.proxy`), none when git has none, and is killed with its children after 45 s
 timeout counts as no answer this pass; the task stays as it was. The service's, doctor's and feedback's `gh` calls
 don't go through it.
 
-**Not on main.** SHEP2-10 is marked Done, but its three commits (`df4167d9`, `379e83ef`, `43bc84c3`) never reached
-`origin/main`: its pull request was #6, which merged with 02's commits only. They are still in the main checkout's
-object store. Until they are merged, behind the company proxy `gh` can hang and stall the scheduler.
+SHEP2-10's commits missed its pull request (#6 merged with 02's commits only); SHEP2-17 brought them onto main.
+Details: [fork-gh.md](fork-gh.md).
 
-- New (on `43bc84c3`): `mods/tasks/bin/shepherdr_task/ghnet.py`, `test/test_ghnet.py`.
-- Hooks (on `43bc84c3`):
+- New: `mods/tasks/bin/shepherdr_task/ghnet.py`, `test/test_ghnet.py`, `docs/fork-gh.md`.
+- Hooks:
 
 | Upstream file | Line | Hook |
 | --- | --- | --- |
@@ -252,11 +251,11 @@ For a quick conflict check after `git merge upstream/main`:
 
 | Upstream file | Customizations |
 | --- | --- |
-| `mods/tasks/bin/shepherdr_task/__init__.py` | 02, 04, (06) |
+| `mods/tasks/bin/shepherdr_task/__init__.py` | 02, 04, 06 |
 | `mods/tasks/bin/shepherdr_task/assistant_settings.py` | 05 |
 | `mods/tasks/bin/shepherdr_task/cli.py` | 04 |
 | `mods/tasks/bin/shepherdr_task/commands.py` | 02, 04 |
-| `mods/tasks/bin/shepherdr_task/github.py` | (06) |
+| `mods/tasks/bin/shepherdr_task/github.py` | 06 |
 | `mods/tasks/bin/shepherdr_task/launch.py` | 05, 07 |
 | `mods/tasks/bin/shepherdr_task/proof.py` | 02 |
 | `mods/tasks/bin/shepherdr_task/settings.py` | 05 |
@@ -307,7 +306,7 @@ On a branch, never on main directly; the main checkout is `~/Codes/Lab/shepherdr
 
    ```sh
    (cd test && python3 -m unittest test_forge test_ado test_fork_settings test_fork_language test_fork_branch \
-       test_shepherdr_task.NewWorktrees test_repo)          # + test_ghnet once 06 is on main
+       test_ghnet test_shepherdr_task.NewWorktrees test_repo)
    bun test service/local-gate.test.ts service/auth.test.ts service/fork-settings.test.ts \
        service/fork-markup.test.ts service/fork-deps.test.ts \
        web/plugins/fork-markup web/plugins/fork-deps web/plugins/task-counts web/plugins/artifacts web/plugins/tasks
@@ -340,8 +339,7 @@ On a branch, never on main directly; the main checkout is `~/Codes/Lab/shepherdr
 One switch: 3.1.46 (and v2) stop, 3.2 from the fork starts; they never run side by side. Do it at a quiet moment:
 the update stops for tasks still working.
 
-1. **Every must-have is on the fork's main.** 01 and 04 to 10 above. Today 06 is missing: merge `43bc84c3` first.
-   Check:
+1. **Every must-have is on the fork's main.** 01 and 04 to 10 above. Check:
 
    ```sh
    git -C ~/Codes/Lab/shepherdr fetch origin
