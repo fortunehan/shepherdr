@@ -26,6 +26,7 @@ import { exec } from "./model.ts";
 import { FIND } from "../core/chat-log.js";
 import { spawn } from "./spawn.ts";
 import { askRecap } from "./recap.ts";
+import { forkOpen } from "./fork-open.ts";
 
 const attachDir = () => join(appHome(), "data", "chat-attach");
 /** files in one message at most (the page says so before it sends: web/plugins/chat/client.tsx) */
@@ -359,6 +360,7 @@ export async function act(hub: Hub, b: any, compat: Compat): Promise<unknown> {
     if (!a) throw new Error("That chat isn't here any more.");
     return a;
   };
+  if (b?.type === "fork-open") return forkOpen(b, compat);
   if (b?.type === "answer" && typeof b.question === "string" && /^(scr-|cq:|cqa:)/.test(b.question)) {
     // a CLI's start or trust screen, or Codex's own question: Shepherdr never presses keys in an agent's menus (Nothing
     // that risks a ban): its card opens the terminal, where the person answers it
