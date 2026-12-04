@@ -11,6 +11,7 @@ import shlex
 from .base import git, now
 from .github import base_tip_ref, gh, github, pr_push, released, remote_of
 from .forge import github, pr_push
+from . import forge
 from .launch import current_base, git_quick
 
 GH_EVERY = 5 * 60000  # how often a stacked task's base branch is looked up on GitHub (the tick)
@@ -49,7 +50,7 @@ def merged_base(s, t, ask_github=True):
     if not repo:
         return None
     with released(s):  # #1490: never the task list held while GitHub answers
-        ok, out, _ = gh("pr", "list", "--repo", repo, "--head", base, "--state", "all", "--limit", "10",
+        ok, out, _ = forge.pr_list_head(repo, base) or gh("pr", "list", "--repo", repo, "--head", base, "--state", "all", "--limit", "10",
                         "--json", "number,state,isCrossRepository,baseRefName,headRefOid")
     try:
         mine = [x for x in json.loads(out) if not x.get("isCrossRepository")] if ok and out else []
@@ -109,7 +110,7 @@ def move(s, t, into, tip=None, rebase=True):
     res = {"from": old, "to": into, "fork": fork}
     pr = t.get("pr") or t.get("pr_seen") or {}
     if pr.get("number") and pr.get("repo") and not pr.get("closed") and not t.get("merged"):
-        ok, _, err = gh("pr", "edit", str(pr["number"]), "--repo", pr["repo"], "--base", into)
+        ok, _, err = forge.pr_retarget(pr, into) or gh("pr", "edit", str(pr["number"]), "--repo", pr["repo"], "--base", into)
         if not ok:
             res["pr_error"] = err or "gh pr edit failed"
     if not started or not os.path.isdir(wt):

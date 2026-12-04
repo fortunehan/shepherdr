@@ -219,3 +219,9 @@ it, and say so in your summary.
 - Reproduce a lost send answer on a throwaway service: click Send, kill the `live.ts` proxy ~0.4 s later, restart the service, then reload the page (the outbox entry stays "sending"). (from SHEP-312)
 
 - A public X/Twitter video (e.g. a product demo) downloads with yt-dlp in a scratch venv (`pip install yt-dlp`); ffmpeg tile/crop pulls frames to study an animation. (from SHEP-313)
+
+- A throwaway real service also needs `SHEPHERDR_JOBS=off`: otherwise its jobs start a scheduler terminal in the throwaway core with a bare env, which runs the herdr->shepherdr rename (and ticks) on the real home; `SHEPHERDR_HOME=<scratch>` with `<scratch>/data/LAYOUT=2` keeps artifacts in scratch too. (from SHEP2-5)
+
+- This machine's global git hooks (`core.hooksPath=~/.githooks`) reject commit messages that aren't Conventional Commits (`type(scope): description`). (from SHEP2-7)
+
+- A plugin test can render a real pane: call another plugin's `setup(reg)` on a stub Registry, `Object.assign(getState(), { snap })`, `setUI(...)`, then `renderToStaticMarkup(<pane.View />)` (see `web/plugins/task-counts/task-counts.test.tsx`). (from SHEP2-14)
