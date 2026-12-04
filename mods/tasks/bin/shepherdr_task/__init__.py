@@ -12,6 +12,8 @@ before it:
   sessions     Agent sessions: the Claude Code or Codex session a task's agent runs, so it can
                resume.
   github       GitHub and merging: pull requests, checks, and finishing a merged task.
+  ado          (fork) Azure DevOps: a repo whose origin is there, its pull requests read through its REST API in gh's
+               shapes.
   forge        (fork) Which forge a repo is on; the engine's pull-request calls go through it (ghnews and
                systemic only when called).
   launch       Starting agents: their argv, labels, brief, tab and coordinator.
@@ -25,6 +27,7 @@ before it:
   carry_over   The 3.1 to 3.2 switch: the default herdr-core session's documents and machines into Shepherdr's own.
   scheduler    Keeps the scheduler (shepherdr-automations) running on this machine.
   commands     The task commands: add, start, status, ready, accept, merge and the rest.
+  ado_flow     (fork) Azure DevOps from ready to Done: the hand-off to the task's agent, `pr`, Merging, fix rounds.
   news         News: what changed in a space's tasks, told to its Assistant.
   ghnews       GitHub news: a Ready task's pull request news to its agent, and its base branch
                going red after merges, to the Assistant.

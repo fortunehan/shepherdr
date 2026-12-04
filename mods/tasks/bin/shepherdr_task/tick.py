@@ -153,6 +153,8 @@ def back_in_queue(s, t, report):
 def facts(s, t, report):
     """A worktree task whose own work merged anywhere is done (once its agent is between turns, and
     a Working one once its agent is gone or says ready); a pull request's problems need the person."""
+    if forge.facts(s, t, report):
+        return
     seen_pr(s, t)
     if t.get("pr"):
         pr = t["pr"]

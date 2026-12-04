@@ -3,12 +3,13 @@
 `mods/tasks/bin/shepherdr_task/forge.py` decides which forge a repo is on and carries every pull-request call the
 task engine makes. GitHub is upstream's own code (`github.py`, `ghnews.py`, `systemic.py`), looked up at each call and
 run unchanged. A repo whose origin no other forge owns keeps upstream's rule: on GitHub when `gh` says so, else
-`github()` is `None` and its tasks merge locally. Another forge (Azure DevOps, next) adds itself to `forge.OTHERS`;
-its repo ids are `<name>:...` (`ado:<org>/<project>/<repo>`).
+`github()` is `None` and its tasks merge locally. Azure DevOps (`ado.py`, its flow in `ado_flow.py`) is in
+`forge.OTHERS`; its repo ids are `ado:<org>/<project>/<repo>`.
 
 How a call is routed: the repo id it is given, else the task's pull request (`pr`, `pr_seen`), else the folder's
-origin (`forge.kind()`: its `origin` remote, else its first). With `OTHERS` empty the origin is never read, so
-GitHub and local repos run exactly as upstream.
+origin (`forge.kind()`: its `origin` remote, else its first). With `OTHERS` empty the origin is never read; with
+Azure DevOps in it, a GitHub or local repo's calls still go to upstream's code, and the fork's own hooks below answer
+`None` or `False` for them, so upstream's code runs.
 
 ## Hooks in upstream files
 
@@ -23,6 +24,25 @@ Function bodies are untouched (one exception in `tick.py`), so the tests' patche
 | `shepherdr_task/stack.py` | +1 (13) | import after the github one | `github`, `pr_push` |
 | `shepherdr_task/proof.py` | +1 (12) | import after the github one | `pr_view` |
 | `shepherdr_task/__init__.py` | +2 (15-16) | module list: `forge` | none |
+
+The Azure DevOps flow added these (each calls a function in `forge.py`, which asks the forge that owns the repo and
+answers `None`/`False` for GitHub and local repos):
+
+| Upstream file | Lines | Change | Why |
+| --- | --- | --- | --- |
+| `shepherdr_task/commands.py` | +1 (29) | `from . import forge` | |
+| `shepherdr_task/commands.py` | 1 changed (223) | `set_base`: `space_base(...) or forge.default_base(s)` | a new task's base: develop when the ADO remote has one |
+| `shepherdr_task/commands.py` | +1 (332) | `take_pr`: `forge.take_pr(repo)` before `gh pr view` | `--pr` refused on ADO |
+| `shepherdr_task/commands.py` | +1 (1181) | `cmd_status`: `forge.cant_fix(...)` when `--cant-fix` | the person takes over |
+| `shepherdr_task/commands.py` | +2 (1271-1272) | `finalize`: `forge.finalize(s, t)` first | ready: nothing pushed; checks/auto hand off |
+| `shepherdr_task/commands.py` | +2 (2009-2010) | `cmd_merge`: `forge.merge(args)` first | the hand-off, never `merge_now` |
+| `shepherdr_task/commands.py` | +2 (2081-2082) | `cmd_accept`: `forge.accept(args)` first | Accept hands off, never merges here |
+| `shepherdr_task/tick.py` | +2 (156-157) | `facts`: `forge.facts(s, t, report)` first | Merging, fix rounds, Done |
+| `shepherdr_task/stack.py` | +1 (14) | `from . import forge` | |
+| `shepherdr_task/stack.py` | 1 changed (53) | `merged_base`: `forge.pr_list_head(repo, base) or gh(...)` | a stacked task's base on ADO |
+| `shepherdr_task/stack.py` | 1 changed (113) | `move`: `forge.pr_retarget(pr, into) or gh(...)` | its pull request retargeted on ADO |
+| `shepherdr_task/cli.py` | +2 (29, 335) | `from . import forge`; `forge.cli(cmd, c)` after `status`'s options | `pr` and `status --cant-fix` |
+| `shepherdr_task/__init__.py` | +3 (15-16, 30) | module list: `ado`, `ado_flow` | |
 
 ## Call sites, by moment
 
@@ -44,11 +64,12 @@ Function bodies are untouched (one exception in `tick.py`), so the tests' patche
 ## Left as they are
 
 - **Raw `gh(...)` lines in upstream function bodies.** Tests patch `gh` in those very modules, so these lines must
-  stay. Each runs only after the forge has named a GitHub repo. The ADO ticket has to step in before them:
-  - `commands.take_pr`: `gh pr view` (line 331).
-  - `commands.merge_now`: `gh pr ready` and `gh pr merge` (lines 1954-1955).
-  - `stack.merged_base`: `gh pr list` (line 52).
-  - `stack.move`: `gh pr edit --base` (line 112).
+  stay. Each runs only after the forge has named a GitHub repo; Azure DevOps steps in before them:
+  - `commands.take_pr`: `gh pr view`: `forge.take_pr` refuses `--pr` on ADO first.
+  - `commands.merge_now`: `gh pr ready` and `gh pr merge`: never reached on ADO (its `finalize`, Accept and merge are
+    its own, and it never sets `auto_merge`).
+  - `stack.merged_base`: `gh pr list`; `stack.move`: `gh pr edit --base`: `forge.pr_list_head` / `forge.pr_retarget`
+    answer for ADO, `None` (so gh runs) for GitHub.
 - **GitHub's own implementation.** These are what forge calls for GitHub: `github.py`, `ghnews.py`, and
   `systemic.py` (merge-queue failures).
 - **Pure readers of a gh-shaped pull request**, imported from `github.py` as before: `pr_pending`, `pr_problem`,
@@ -68,3 +89,28 @@ Function bodies are untouched (one exception in `tick.py`), so the tests' patche
 - origin detection;
 - routing to a forge in `OTHERS`, with GitHub's calls staying on upstream's code;
 - a real `shepherdr-task` run on a repo that is not on GitHub: ready pushes nothing and Accept merges it locally.
+
+## Azure DevOps (docs/adr/0004)
+
+`ado.py` reads ADO pull requests through REST 7.1 and answers in gh's shapes (`pr_view`, `pr_for_branch`,
+`pr_merged`, ...), so `github.pr_problem`, `checks_state` and the rest read them unchanged. Credentials: `AZURE_DEVOPS_PAT`,
+else `pat` in `~/.config/shepherdr/ado.json`, else `git credential fill` (no prompt). The proxy, certificates, timeout and
+merge strategy come from the same file. `ado_flow.py` is the flow:
+
+- **ready**: nothing pushed, no pull request. Merge "ask me first": Ready. "After checks" or "on its own": the hand-off.
+- **Accept** (ask): the hand-off. The task's agent is told (`commands.tell`: started again with the message when it is
+  gone) to open its pull request with ado-push-pr into the task's base, auto-complete on, then run
+  `shepherdr-task pr <task> --url <its URL>`. Merging (`merge_requested`) meanwhile.
+- **`pr`**: checked live (branch, the commit handed off, base); auto-complete turned on when the skill left it off.
+  Then Ready with `pr.wait` "Waiting for Azure DevOps": the Tasks panel's Working row reads that line (3.2's Merging).
+- **A failing check or a conflict**: a fix round (`fork.fix_rounds`, default 3): its agent fixes and `git push`es (no
+  force-push, no ready). Rounds used up, or `status --cant-fix "<why>"`: Needs you until the pull request's head moves.
+- **Merged**: Done, `github.update_main` pulls the base in the main checkout, the space's after-accept command runs.
+- **Mark as done**: upstream's `done`: its pull request stays as it is in ADO, nothing pulled.
+- **ADO unreachable**: the task stays as it is; its line says "Waiting for Azure DevOps (can't reach it now)" and
+  `pr.ado_error` has why.
+- **Base**: the task's `--base`, else the repo's or space's Base branch setting, else `develop` when the ADO remote has
+  one, else the folder's current branch.
+
+Tests: `test/test_ado.py` (a real `shepherdr-task`, a fake hc, a gh that must never run, a fake ADO REST server on
+127.0.0.1).
