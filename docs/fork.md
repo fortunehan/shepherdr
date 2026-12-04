@@ -30,7 +30,7 @@ match.
 | 08 | Artifact mark up: many numbered notes | SHEP2-12 | yes |
 | 09 | Tasks panel dependency lines | SHEP2-13 | yes |
 | 10 | Task counts line at the top | SHEP2-14 | yes |
-| 11 | Open in VS Code, iTerm2 or Finder (after the cutover) | SHEP2-16 | not started |
+| 11 | Open in VS Code, iTerm2 or Finder | SHEP2-16 | yes |
 
 ### 01 Local gate
 
@@ -235,6 +235,22 @@ hidden when nothing is in progress; a tap opens Tasks. Switch: Settings › Plug
 | `service/next.ts` | 25 | `PLUGINS`: `{ id: "task-counts", name: "Task counts" }` |
 | `web/demo/data.ts` | 45-46 | a Merging demo task |
 
+### 11 Open in VS Code, iTerm2 or Finder
+
+Open in rows in the task and space menus open its folder in VS Code, iTerm2 or Finder; Show in Finder on a chat
+message reveals the paths it names. Only on the Mac the service runs on; reveal is `open -R`, which never runs the item.
+
+- New: `service/fork-open.ts`, `service/fork-open.test.ts`, `web/plugins/fork-open/open.ts`, `open.test.ts`; the rows
+  are registered by the fork plugin (`web/plugins/fork/client.tsx`).
+- Hooks:
+
+| Upstream file | Line | Hook |
+| --- | --- | --- |
+| `service/actions.ts` | 29 | `import { forkOpen } from "./fork-open.ts"` |
+| `service/actions.ts` | 363 | `act()`: `if (b?.type === "fork-open") return forkOpen(b, compat)` |
+| `service/voice-data.ts` | 74-75 | `WRITES`: `"fork-open"` (a voice call's act may send it too) |
+| `web/demo/data.ts` | 319 | a demo message that names two paths |
+
 ### Instead of code
 
 | Need | Done by | Set at the cutover (step 5) |
@@ -261,10 +277,12 @@ For a quick conflict check after `git merge upstream/main`:
 | `mods/tasks/bin/shepherdr_task/settings.py` | 05 |
 | `mods/tasks/bin/shepherdr_task/stack.py` | 02, 04 |
 | `mods/tasks/bin/shepherdr_task/tick.py` | 02, 04 |
+| `service/actions.ts` | 11 |
 | `service/artifact-links.ts` | 08 |
 | `service/auth.ts` | 01 |
 | `service/next.ts` | 03, 09, 10 |
-| `web/demo/data.ts` | 09, 10 |
+| `service/voice-data.ts` | 11 |
+| `web/demo/data.ts` | 09, 10, 11 |
 | `web/demo/serve.ts` | 03 |
 | `web/plugins.json` | 03, 10 |
 | `web/plugins/artifacts/client.tsx` | 08 |
@@ -289,7 +307,7 @@ On a branch, never on main directly; the main checkout is `~/Codes/Lab/shepherdr
 
    ```sh
    git diff --stat HEAD^1...upstream/main -- mods/tasks/bin/shepherdr_task/{__init__,assistant_settings,cli,commands,github,launch,proof,settings,stack,tick}.py \
-     service/{artifact-links,auth,next}.ts web/demo/{data,serve}.ts web/plugins.json \
+     service/{actions,artifact-links,auth,next,voice-data}.ts web/demo/{data,serve}.ts web/plugins.json \
      web/plugins/{artifacts,tasks}/client.tsx web/shared/types.ts test/test_shepherdr_task.py
    ```
 
