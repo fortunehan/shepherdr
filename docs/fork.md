@@ -224,7 +224,7 @@ icons.
 ### 10 Task counts line at the top
 
 A fork plugin in the top line (`topBars`): Needs you, Ready, Merging, Working counts, counted as the Tasks panel does;
-hidden when nothing is in progress; a tap opens Tasks. Switch: Settings › Plugins › Task counts (on by default).
+hidden when nothing is in progress and on a screen under 600 px tall (a phone's keyboard up); a tap opens Tasks. Switch: Settings › Plugins › Task counts (on by default).
 
 - New: `web/plugins/task-counts/client.tsx`, `task-counts.css`, `task-counts.test.tsx`.
 - Hooks:

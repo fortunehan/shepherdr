@@ -5,3 +5,4 @@
 .app.phone .tcounts .all{display:none}
 .app.phone .tcounts:first-child{padding-top:calc(4px + env(safe-area-inset-top))}
 @media(pointer:coarse){.tcounts{min-height:44px;margin-bottom:8px}}
+@media(max-height:600px){.tcounts{display:none}}
