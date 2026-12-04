@@ -58,5 +58,7 @@ export function messageRows(msg: Message, chat: Chat): MenuRow[] {
   const paths = pathsIn(msg.text)
   if (!paths.length) return []
   if (paths.length === 1) return [{ icon: 'folder', label: 'Show in Finder', value: short(paths[0]!), run: () => reveal(paths[0]!, place) }]
-  return [{ icon: 'folder', label: 'Show in Finder', sub: paths.map((p) => ({ icon: 'doc', label: p, run: () => reveal(p, place) })) }]
+  const names = paths.map(short)
+  const one = (n: string) => names.indexOf(n) === names.lastIndexOf(n)
+  return [{ icon: 'folder', label: 'Show in Finder', sub: paths.map((p, i) => ({ icon: 'doc', label: one(names[i]!) ? names[i]! : p, run: () => reveal(p, place) })) }]
 }

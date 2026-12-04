@@ -60,9 +60,11 @@ test('a message naming one path: Show in Finder reveals it, with its space', () 
 test('a task\'s message naming several paths lists each; a remote chat or one with no path gets no row', () => {
   const rows = rowsOf(kernel.registry.messageMenu, msg('Changed ~/dev/shop/src/app.ts:12 and /Users/sam/dev/shop/README.md, see https://x.y/Users/z'), chat('SHOP-12/worker'))
   const row = rows.find((r) => r.label === 'Show in Finder')!
-  expect(row.sub!.map((r: MenuRow) => r.label)).toEqual(['~/dev/shop/src/app.ts:12', '/Users/sam/dev/shop/README.md'])
+  expect(row.sub!.map((r: MenuRow) => r.label)).toEqual(['src/app.ts:12', 'shop/README.md'])
   row.sub![1].run!()
   expect(sent).toEqual([{ type: 'fork-open', how: 'reveal', path: '/Users/sam/dev/shop/README.md', place: SHOP }])
+  const same = rowsOf(kernel.registry.messageMenu, msg('/Users/sam/a/x.ts and /Users/sam/b/a/x.ts'), chat(`p:${SHOP}`)).find((r) => r.label === 'Show in Finder')!
+  expect(same.sub!.map((r: MenuRow) => r.label)).toEqual(['/Users/sam/a/x.ts', '/Users/sam/b/a/x.ts'])
   expect(rowsOf(kernel.registry.messageMenu, msg('see /home/sam/dev/garden-app/x.ts'), chat(`p:${GARDEN}`)).some((r) => r.label === 'Show in Finder')).toBe(false)
   expect(rowsOf(kernel.registry.messageMenu, msg('All done, nothing to show.'), chat(`p:${SHOP}`)).some((r) => r.label === 'Show in Finder')).toBe(false)
 })
